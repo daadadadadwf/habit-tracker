@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>许景尧今天做了什么？</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  background:#f7f5f0;color:#2d2d2d;min-height:100vh;
+  display:flex;justify-content:center;padding:40px 16px;
+  -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none
+}
+.container{
+  width:100%;max-width:480px;background:#fff;
+  border-radius:20px;padding:32px 28px;
+  box-shadow:0 2px 16px rgba(0,0,0,.06);align-self:flex-start
+}
+.header{text-align:center;margin-bottom:28px}
+.header h1{font-size:22px;font-weight:600;letter-spacing:1px;color:#2d2d2d}
+.header .date{font-size:13px;color:#999;margin-top:4px}
+.progress-section{margin-bottom:28px}
+.progress-bar-wrap{
+  width:100%;height:6px;background:#eee;border-radius:3px;overflow:hidden
+}
+.progress-fill{
+  height:100%;border-radius:3px;background:#5b8a72;
+  transition:width .4s ease;width:0
+}
+.progress-text{
+  text-align:center;font-size:14px;color:#666;margin-top:8px
+}
+.progress-text strong{color:#5b8a72;font-weight:600}
+.progress-text .total{color:#999}
+.habit-list{list-style:none;margin:0 -4px}
+.habit-item{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 12px;border-radius:12px;
+  transition:background .2s;position:relative;
+  cursor:pointer;touch-action:manipulation
+}
+.habit-item:active{background:#f5f3ee}
+.habit-delete-btn{
+  flex-shrink:0;width:28px;height:28px;border-radius:8px;border:none;
+  background:transparent;color:#ccc;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;opacity:0;padding:0;margin-left:auto
+}
+.habit-item:hover .habit-delete-btn,.habit-delete-btn:focus-visible{opacity:1}
+.habit-delete-btn:hover,.habit-delete-btn:active{background:#f5f3ee;color:#e74c3c}
+@media(hover:none){.habit-delete-btn{opacity:.5}}
+.habit-item+.habit-item{border-top:1px solid #f0ede6}
+.habit-checkbox{
+  flex-shrink:0;width:28px;height:28px;border-radius:50%;
+  border:2.5px solid #ccc;display:flex;align-items:center;justify-content:center;
+  transition:all .3s ease;position:relative;cursor:pointer;
+  -webkit-tap-highlight-color:transparent
+}
+.habit-checkbox.checked{
+  background:#5b8a72;border-color:#5b8a72;
+  animation:pop .3s ease
+}
+@keyframes pop{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.18)}
+  100%{transform:scale(1)}
+}
+.habit-checkbox svg{
+  width:16px;height:16px;opacity:0;
+  transition:opacity .2s ease .05s
+}
+.habit-checkbox.checked svg{opacity:1}
+.habit-checkbox svg path{fill:#fff}
+.habit-name{font-size:16px;flex:1;min-width:0;word-break:break-word}
+.habit-name.done{color:#bbb;text-decoration:line-through}
+.delete-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center;
+  z-index:100;opacity:0;visibility:hidden;
+  transition:opacity .2s,visibility .2s
+}
+.delete-overlay.show{opacity:1;visibility:visible}
+.delete-modal{
+  background:#fff;border-radius:16px;padding:28px 24px 20px;
+  width:300px;text-align:center;
+  box-shadow:0 8px 32px rgba(0,0,0,.12);transform:scale(.9);
+  transition:transform .2s ease
+}
+.delete-overlay.show .delete-modal{transform:scale(1)}
+.delete-modal p{font-size:16px;margin-bottom:20px;color:#2d2d2d}
+.delete-modal p span{font-weight:600}
+.delete-modal .actions{display:flex;gap:12px}
+.delete-modal .actions button{
+  flex:1;padding:10px 0;border-radius:10px;border:none;
+  font-size:15px;cursor:pointer;transition:background .2s
+}
+.btn-cancel{background:#f0ede6;color:#666}
+.btn-cancel:hover{background:#e5e0d6}
+.btn-delete{background:#e74c3c;color:#fff}
+.btn-delete:hover{background:#c0392b}
+.add-section{display:flex;gap:10px;margin-top:20px;padding-top:20px;border-top:1px solid #f0ede6}
+.add-section input{
+  flex:1;padding:11px 14px;border:2px solid #e5e0d6;border-radius:10px;
+  font-size:15px;outline:none;transition:border-color .2s;background:#faf8f5
+}
+.add-section input:focus{border-color:#5b8a72;background:#fff}
+.add-section input::placeholder{color:#bbb}
+.add-section button{
+  padding:11px 20px;background:#5b8a72;color:#fff;border:none;
+  border-radius:10px;font-size:15px;cursor:pointer;
+  transition:background .2s;white-space:nowrap;font-weight:500
+}
+.add-section button:hover{background:#4a735e}
+.add-section button:active{background:#3d614e}
+.empty-state{
+  text-align:center;padding:40px 20px;color:#bbb
+}
+.empty-state .icon{font-size:36px;margin-bottom:12px;opacity:.5}
+.empty-state p{font-size:15px;line-height:1.6}
+.empty-state .sub{font-size:13px;color:#ccc;margin-top:4px}
+.toast{
+  position:fixed;bottom:40px;left:50%;transform:translateX(-50%);
+  background:rgba(45,45,45,.88);color:#fff;padding:10px 22px;
+  border-radius:10px;font-size:14px;opacity:0;visibility:hidden;
+  transition:opacity .25s,visibility .25s;z-index:200;
+  white-space:nowrap;max-width:90vw;
+  text-align:center;white-space:normal;word-break:break-word
+}
+.toast.show{opacity:1;visibility:visible}
+</style>
+</head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5b8a72">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="今日习惯">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container" role="main">
+  <div class="header">
+    <h1>许景尧今天做了什么？</h1>
+    <div class="date" id="dateDisplay"></div>
+  </div>
+  <div class="progress-section" id="progressSection">
+    <div class="progress-bar-wrap">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">还没有习惯</div>
+  </div>
+  <ul class="habit-list" id="habitList"></ul>
+  <div class="empty-state" id="emptyState">
+    <div class="icon">☕</div>
+    <p>还没有习惯</p>
+    <div class="sub">在下方添加一个，开始打卡吧</div>
+  </div>
+  <div class="add-section">
+    <input type="text" id="habitInput" placeholder="添加习惯，如 喝水" maxlength="30" autocomplete="off">
+    <button id="addBtn">添加</button>
+  </div>
+</div>
+
+<div class="delete-overlay" id="deleteOverlay">
+  <div class="delete-modal">
+    <p>删除习惯「<span id="deleteName"></span>」？</p>
+    <div class="actions">
+      <button class="btn-cancel" id="deleteCancel">取消</button>
+      <button class="btn-delete" id="deleteConfirm">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY='habit-tracker';
+let data=null;
+let pendingDeleteId=null;
+
+function loadData(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){/* ignore */}
+  return {habits:[],records:{}};
+}
+function saveData(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+}
+function getTodayKey(){
+  const d=new Date();
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function formatToday(){
+  const d=new Date();
+  const y=d.getFullYear();
+  const m=d.getMonth()+1;
+  const day=d.getDate();
+  const weekdays=['日','一','二','三','四','五','六'];
+  const w=weekdays[d.getDay()];
+  return `${y}年${m}月${day}日 星期${w}`;
+}
+function ensureTodayRecord(){
+  const key=getTodayKey();
+  if(!data.records[key]) data.records[key]={};
+}
+function getTodayRecord(){
+  return data.records[getTodayKey()];
+}
+
+function render(){
+  const list=document.getElementById('habitList');
+  const empty=document.getElementById('emptyState');
+  const progressFill=document.getElementById('progressFill');
+  const progressText=document.getElementById('progressText');
+  const dateDisplay=document.getElementById('dateDisplay');
+
+  dateDisplay.textContent=formatToday();
+
+  if(data.habits.length===0){
+    list.innerHTML='';
+    empty.style.display='block';
+    progressFill.style.width='0';
+    progressText.textContent='还没有习惯';
+    return;
+  }
+  empty.style.display='none';
+
+  const record=getTodayRecord();
+  let done=0;
+  let html='';
+
+  for(const h of data.habits){
+    const checked=!!record[h.id];
+    if(checked) done++;
+    html+=`
+      <li class="habit-item" data-id="${h.id}">
+        <div class="habit-checkbox${checked?' checked':''}">
+          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        </div>
+        <div class="habit-name${checked?' done':''}">${escapeHtml(h.name)}</div>
+        <button class="habit-delete-btn" data-id="${h.id}" aria-label="删除">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/></svg>
+        </button>
+      </li>
+    `;
+  }
+  list.innerHTML=html;
+
+  const total=data.habits.length;
+  const pct=total>0?(done/total*100):0;
+  progressFill.style.width=`${pct}%`;
+  progressText.innerHTML=`已完成 <strong>${done}</strong><span class="total">/${total}</span> 项`;
+
+  if(done===total&&total>0){
+    progressText.innerHTML+='  🎉 今天太棒了！';
+  }
+}
+
+function escapeHtml(s){
+  const d=document.createElement('div');
+  d.textContent=s;
+  return d.innerHTML;
+}
+
+function addHabit(){
+  const input=document.getElementById('habitInput');
+  const name=input.value.trim();
+  if(!name){
+    showToast('请输入习惯名称');
+    input.focus();
+    return;
+  }
+  if(data.habits.some(h=>h.name===name)){
+    showToast('这个习惯已经添加过了');
+    input.focus();
+    return;
+  }
+  data.habits.push({id:crypto.randomUUID(),name});
+  saveData();
+  ensureTodayRecord();
+  render();
+  input.value='';
+  input.focus();
+  // scroll to bottom to show new item
+  setTimeout(()=>{
+    const list=document.getElementById('habitList');
+    list.lastElementChild&&list.lastElementChild.scrollIntoView({behavior:'smooth',block:'nearest'});
+  },50);
+}
+
+function toggleHabit(id){
+  const record=getTodayRecord();
+  record[id]=!record[id];
+  saveData();
+  render();
+}
+
+function deleteHabit(id){
+  data.habits=data.habits.filter(h=>h.id!==id);
+  // also clean up records for this habit
+  for(const dateKey in data.records){
+    delete data.records[dateKey][id];
+  }
+  saveData();
+  render();
+  showToast('已删除');
+}
+
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(el._hideTimer);
+  el._hideTimer=setTimeout(()=>el.classList.remove('show'),1800);
+}
+
+// --- Event setup ---
+function setupEventListeners(){
+  const list=document.getElementById('habitList');
+  const input=document.getElementById('habitInput');
+  const addBtn=document.getElementById('addBtn');
+  const overlay=document.getElementById('deleteOverlay');
+
+  // Add habit
+  addBtn.addEventListener('click',addHabit);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter') addHabit()});
+
+  // Toggle via click delegation
+  list.addEventListener('click',e=>{
+    const deleteBtn=e.target.closest('.habit-delete-btn');
+    if(deleteBtn){
+      const id=deleteBtn.dataset.id;
+      pendingDeleteId=id;
+      const h=data.habits.find(x=>x.id===id);
+      document.getElementById('deleteName').textContent=h?h.name:'';
+      document.getElementById('deleteOverlay').classList.add('show');
+      return;
+    }
+    const item=e.target.closest('.habit-item');
+    if(!item) return;
+    const checkbox=e.target.closest('.habit-checkbox');
+    if(checkbox||item){
+      toggleHabit(item.dataset.id);
+    }
+  });
+
+  // Delete overlay
+  document.getElementById('deleteCancel').addEventListener('click',()=>{
+    overlay.classList.remove('show');
+    pendingDeleteId=null;
+  });
+  document.getElementById('deleteConfirm').addEventListener('click',()=>{
+    if(pendingDeleteId) deleteHabit(pendingDeleteId);
+    overlay.classList.remove('show');
+    pendingDeleteId=null;
+  });
+  overlay.addEventListener('click',e=>{
+    if(e.target===overlay){
+      overlay.classList.remove('show');
+      pendingDeleteId=null;
+    }
+  });
+
+}
+
+// --- Init ---
+data=loadData();
+ensureTodayRecord();
+render();
+setupEventListeners();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
